@@ -59,18 +59,16 @@
     <table>
         <tr>
             <th style="width: 20%;">{{ __('Serial number') }}</th>
-            <th style="width: 20%;">{{ __('Name') }}</th>
-            <th style="width: 20%;">{{ __('Model') }}</th>
-            <th style="width: 12%;">{{ __('Manufacturer') }}</th>
-            <th style="width: 30%;">{{ __('Technician in charge') }}</th>
+            <th style="width: 25%;">{{ __('Manufacturer') }}</th>
+            <th style="width: 35%;">{{ __('Model') }}</th>
+            <th style="width: 20%;">{{ __('Creation date') }}</th>
         </tr>
         {% for item in items %}
             <tr>
-                <td style="width: 20%;">{{ item.serial }}</td>
-                <td style="width: 20%;">{{ item.name }}</td>
-                <td style="width: 20%;">{{ item.otherserial }}</td>  {# Model #}
-                <td style="width: 12%;">{{ item.manufacturer }}</td> {# Manufacturer #}
-                <td style="width: 30%;">{{ item.technician }}</td> {# Technician in charge #}
+                <td style="width: 20%;">{{ item.serial }}</td> {# Nº de serie #}
+                <td style="width: 25%;">{{ item.manufacturer }}</td> {# Manufacturer #}
+                <td style="width: 35%;">{{ item.model }}</td> {# Model #}
+                <td style="width: 20%;">{{ item.creationdate }}</td>  {# Assignation date (a implementar) #}
             </tr>
         {% endfor %}
     </table>

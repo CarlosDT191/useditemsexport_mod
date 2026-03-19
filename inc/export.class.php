@@ -191,6 +191,8 @@ class PluginUseditemsexportExport extends CommonDBTM
     **/
     public static function generatePDF($users_id)
     {
+        global $DB;
+
         $num       = self::getNextNum();
         $refnumber = self::getNextRefnumber();
 
@@ -221,32 +223,44 @@ class PluginUseditemsexportExport extends CommonDBTM
         $allUsedItemsForUser = self::getAllUsedItemsForUser($users_id);
         $total_count = 0;
         $manufacturer_name= "";
-        $tech_name= "";
 
-        // Primer bucle (itera sobre los tipos de materiales: Portátil, Monitor, ...)
+        // Primer bucle (itera sobre los tipos de materiales: Ordenador, Monitor, ...)
         foreach ($allUsedItemsForUser as $itemtype => $used_items) {
             $item_obj = getItemForItemtype($itemtype);
             // Segundo bucle (itera sobre cada uno de los materiales del tipo concreto asignados al user)
             foreach ($used_items as $item_datas) {
                 $total_count++;
-
+                $device_model_name= "feb";
+                
                 $Manufacturer = new Manufacturer();
                 if ($Manufacturer->getFromDB($item_datas['manufacturers_id'])) {
                     $manufacturer_name = $Manufacturer->fields['name'];
                 }
+                    
+                $date_creation= $item_datas['date_creation'];
+                $date = new DateTime($date_creation);
+                $creation_date_parsed = $date->format('d/m/Y');
 
-                $Tech = new User();
-                if($Tech->getFromDB($item_datas['users_id_tech'])){
-                    $tech_name= $Tech->getFriendlyName();
+                $model_id_cat= strtolower($itemtype) . "models_id";
+                $model_id= $item_datas[$model_id_cat];
+                $table_name= "glpi_" . strtolower($itemtype) . "models";
+
+                if($model_id !== "0"){
+                    $query= "SELECT * FROM `$table_name` WHERE id = '".$model_id."'";
+                    $result= $DB->doQuery($query);
+                    $device_model = $DB->fetchAssoc($result);
+                    $device_model_name = $device_model['name'];
                 }
+
 
                 // ITEMS A MODIFICAR
                 $items_for_twig[] = [
                     'serial'       => $item_datas['serial'] ?? '',
                     'otherserial'  => $item_datas['otherserial'] ?? '',
-                    'name'         => $item_datas['name'],
+                    'name'         => $item_datas['name'], // A modificar e intercambiar por name de nuevo
+                    'model'        => $device_model_name,
                     'manufacturer' => $manufacturer_name,
-                    'technician'   => $tech_name,
+                    'creationdate' => $creation_date_parsed,
                     'type'         => $item_obj->getTypeName(1),
                 ];
             }
