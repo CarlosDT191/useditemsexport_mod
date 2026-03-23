@@ -80,3 +80,7 @@ msgstr ""
 #: front/export.form.php:41
 msgid "PDF successfully generated."
 msgstr ""
+
+#: templates/export.html.twig
+msgid "Assignation date"
+msgstr ""

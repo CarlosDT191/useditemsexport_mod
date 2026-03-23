@@ -238,8 +238,10 @@ class PluginUseditemsexportExport extends CommonDBTM
                 }
                     
                 $date_creation= $item_datas['date_creation'];
-                $date = new DateTime($date_creation);
-                $creation_date_parsed = $date->format('d/m/Y');
+                $creation_date = new DateTime($date_creation);
+
+                $creation_date_parsed = $creation_date->format('d/m/Y');
+                
 
                 $model_id_cat= strtolower($itemtype) . "models_id";
                 $model_id= $item_datas[$model_id_cat];
@@ -255,27 +257,30 @@ class PluginUseditemsexportExport extends CommonDBTM
 
                 // ITEMS A MODIFICAR
                 $items_for_twig[] = [
-                    'serial'       => $item_datas['serial'] ?? '',
-                    'otherserial'  => $item_datas['otherserial'] ?? '',
-                    'name'         => $item_datas['name'], // A modificar e intercambiar por name de nuevo
-                    'model'        => $device_model_name,
-                    'manufacturer' => $manufacturer_name,
-                    'creationdate' => $creation_date_parsed,
-                    'type'         => $item_obj->getTypeName(1),
+                    'serial'        => $item_datas['serial'] ?? '',
+                    'otherserial'    => $item_datas['otherserial'] ?? '',
+                    'name'           => $item_datas['name'], // A modificar e intercambiar por name de nuevo
+                    'model'          => $device_model_name,
+                    'manufacturer'   => $manufacturer_name,
+                    'creationdate'   => $creation_date_parsed,
+                    'type'           => $item_obj->getTypeName(1),
                 ];
             }
         }
 
+        $generation_date= new DateTime();
+        $generation_date_parsed=  $generation_date->format('d/m/Y');
+
         $content = TemplateRenderer::getInstance()->render(
             '@useditemsexport/export_template.html.twig',
             [
-                'logo_base64'    => base64_encode(file_get_contents(GLPI_PLUGIN_DOC_DIR . '/useditemsexport/logo.png')),
                 'entity_address' => $entity_address,
                 'refnumber'      => $refnumber,
                 'items'          => $items_for_twig,
                 'author_name'    => $Author->getFriendlyName(),
                 'user_name'      => $User->getFriendlyName(),
                 'config'         => $useditemsexport_config,
+                'generationdate' => $generation_date_parsed,
             ],
         );
 

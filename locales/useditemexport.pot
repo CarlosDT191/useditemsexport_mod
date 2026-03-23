@@ -92,3 +92,7 @@ msgstr ""
 #: inc/config.class.php:109
 msgid "Portrait"
 msgstr ""
+
+#: templates/export.html.twig
+msgid "Assignation date"
+msgstr ""
