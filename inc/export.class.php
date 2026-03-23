@@ -201,6 +201,13 @@ class PluginUseditemsexportExport extends CommonDBTM
         }
         $useditemsexport_config = $_SESSION['plugins']['useditemsexport']['config'];
 
+        $ticket_id  = $_POST['ticket_id'] ?? null;
+        $filter = $_POST['filter_date'] ?? null;
+
+        if($filter !== "" && $filter !== null){
+            $filter_date = DateTime::createFromFormat('Y-m-d', $filter);
+        }
+
         $entity = new Entity();
         $entity->getFromDB($_SESSION['glpiactive_entity']);
         $entity_address = '<h3>' . $entity->fields['name'] . '</h3><br />';
@@ -224,46 +231,85 @@ class PluginUseditemsexportExport extends CommonDBTM
         $total_count = 0;
         $manufacturer_name= "";
 
+        // Se recoge el id del estado "Asignado"
+        $query_state= "SELECT * FROM `glpi_states` 
+                        WHERE name = 'Asignado'";
+        $result_state= $DB->doQuery($query_state);
+        $state = $DB->fetchAssoc($result_state);
+        $state_id = $state['id'];
+
         // Primer bucle (itera sobre los tipos de materiales: Ordenador, Monitor, ...)
         foreach ($allUsedItemsForUser as $itemtype => $used_items) {
             $item_obj = getItemForItemtype($itemtype);
             // Segundo bucle (itera sobre cada uno de los materiales del tipo concreto asignados al user)
             foreach ($used_items as $item_datas) {
+                // Variable que comprueba si hubo un cambio de asignación
+                $assigned= true;
+                
                 $total_count++;
                 $device_model_name= "feb";
                 
                 $Manufacturer = new Manufacturer();
                 if ($Manufacturer->getFromDB($item_datas['manufacturers_id'])) {
                     $manufacturer_name = $Manufacturer->fields['name'];
-                }
-                    
-                $date_creation= $item_datas['date_creation'];
-                $creation_date = new DateTime($date_creation);
-
-                $creation_date_parsed = $creation_date->format('d/m/Y');
-                
+                }           
 
                 $model_id_cat= strtolower($itemtype) . "models_id";
                 $model_id= $item_datas[$model_id_cat];
                 $table_name= "glpi_" . strtolower($itemtype) . "models";
 
+                // Se comprueba que exista el modelo y que no ha fallado la consulta a la BD
                 if($model_id !== "0"){
+                    // Se obtiene el modelo del item específico
                     $query= "SELECT * FROM `$table_name` WHERE id = '".$model_id."'";
                     $result= $DB->doQuery($query);
                     $device_model = $DB->fetchAssoc($result);
                     $device_model_name = $device_model['name'];
-                }
 
+                    // Se obtiene la fecha de asignación
+                    $query_date= "SELECT * FROM `glpi_logs` WHERE itemtype = '".$itemtype."' AND items_id= '".$item_datas['id']."' AND new_value LIKE 'Asignado%' ORDER BY date_mod DESC LIMIT 1";
+                    
+                    $result_date= $DB->doQuery($query_date);
+
+                    if($DB->numrows($result_date)=== 0){
+                        $assigned= false;
+                    }
+
+                    // Se comprueba que el material esté ahora mismo asignado
+                    if($state_id != $item_datas["states_id"]){
+                        continue;
+                    }
+                    
+                    $date_mod_instance = $DB->fetchAssoc($result_date);
+                    $date_mod = $date_mod_instance['date_mod'];
+
+                    $assigned_date = new DateTime($date_mod);
+
+                    // Filtra por fecha (elimina a los que son menores)
+                    if($filter !== "" || $filter !== null){
+                        if($filter_date > $assigned_date){
+                            continue;
+                        }
+                    }
+
+                    $assigned_date_parsed = $assigned_date->format('d/m/Y');
+
+                    // Si se crea el material ya asignado, se utiliza como fecha de asignación la de creación
+                    if(!$assigned){
+                        $assigned_date = new DateTime($item_datas['date_creation']);
+                        $assigned_date_parsed = $assigned_date->format('d/m/Y');
+                    }
+                }
 
                 // ITEMS A MODIFICAR
                 $items_for_twig[] = [
-                    'serial'        => $item_datas['serial'] ?? '',
-                    'otherserial'    => $item_datas['otherserial'] ?? '',
-                    'name'           => $item_datas['name'], // A modificar e intercambiar por name de nuevo
-                    'model'          => $device_model_name,
-                    'manufacturer'   => $manufacturer_name,
-                    'creationdate'   => $creation_date_parsed,
-                    'type'           => $item_obj->getTypeName(1),
+                    'serial'          => $item_datas['serial'] ?? '',
+                    'otherserial'     => $item_datas['otherserial'] ?? '',
+                    'name'            => $item_datas['name'],
+                    'model'           => $device_model_name,
+                    'manufacturer'    => $manufacturer_name,
+                    'assignationdate' => $assigned_date_parsed,
+                    'type'            => $item_obj->getTypeName(1),
                 ];
             }
         }
@@ -281,6 +327,7 @@ class PluginUseditemsexportExport extends CommonDBTM
                 'user_name'      => $User->getFriendlyName(),
                 'config'         => $useditemsexport_config,
                 'generationdate' => $generation_date_parsed,
+                'ticket_id'      => $ticket_id
             ],
         );
 

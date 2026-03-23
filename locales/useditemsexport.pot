@@ -84,3 +84,11 @@ msgstr ""
 #: templates/export.html.twig
 msgid "Assignation date"
 msgstr ""
+
+#: templates/export.html.twig
+msgid "Ticket id"
+msgstr "Nº de incidencia"
+
+#: templates/export.html.twig
+msgid "Date filter"
+msgstr ""

@@ -81,14 +81,22 @@ msgstr "Firma"
 msgid "Used-Items-Export"
 msgstr "Exportación de Objetos Usados"
 
-#: front/export.form.php:41
+#: front/export_template.form.php:41
 msgid "PDF successfully generated."
 msgstr "PDF generado correctamente."
 
-#: templates/export.html.twig
+#: templates/export_template.html.twig
 msgid "Assignation date"
 msgstr "Fecha de asignación"
 
-#: templates/export.html.twig
+#: templates/export_template.html.twig
 msgid "Serial number"
 msgstr "Nº de serie"
+
+#: templates/export.html.twig
+msgid "Ticket id"
+msgstr "Nº de incidencia"
+
+#: templates/export.html.twig
+msgid "Date filter"
+msgstr "Filtrado por fecha"
