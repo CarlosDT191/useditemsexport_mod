@@ -116,8 +116,11 @@
     <table style="border:1px solid #000; width:100%; border-collapse: collapse; margin-bottom: 10px;" cellpadding="5">
         <tr>
             <td style="border:1px solid #000; padding:30px; text-align: justify;">
-                {{ observations ?? '' }} 
-                <br><br>
+                {{ observations ?? '' }}
+                {% if observations is same as('') %} 
+                    <br>
+                {% endif %}
+                <br>
             </td>
         </tr>
     </table>
@@ -132,9 +135,15 @@
         <strong>Se recomienda conservar una copia de este albarán.</strong></i>
     </p>
 
-    {% set spacing = 8 - (items|length) %}
+    {% if observations is same as('') %}
+        {% set bloques = 0 %}
+    {% else %}
+        {% set bloques = (observations|length // 150) %}
+    {% endif %}
+
+    {% set spacing = 10 - (items|length) - bloques %}
     <!-- Tabla que se usa para calcular las coordenadas estáticas de la firma -->
-    <table style="border: none;">
+    <table style="border: none;" cellpading="2">
         <tr>
             <td>
                 {% for i in 0..spacing %}

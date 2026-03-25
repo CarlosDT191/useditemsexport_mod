@@ -140,29 +140,6 @@ class PluginUseditemsexportExport extends CommonDBTM
             $ticket_ids[$row['id']] = $row['id'];
         }
 
-        $documenso_categories = [];
-        $documenso_categories[]= "----";
-
-        // Se añaden las categorías de requester y observer
-        if($DB->tableExists("glpi_plugin_documenso_bridgeconfigs")){
-            $query_config= "SELECT * FROM `glpi_plugin_documenso_bridgeconfigs` WHERE id = 1";
-            $result_config= $DB->doQuery($query_config);
-            $configs = $DB->fetchAssoc($result_config);
-            $req_cat_name= $configs["category_name_requester"];
-            $req_obs_name= $configs["category_name_observer"];
-
-            $query_id_req= "SELECT * FROM `glpi_documentcategories` WHERE name = '".$req_cat_name."'";
-            $result_id_req= $DB->doQuery($query_id_req);
-            $requester = $DB->fetchAssoc($result_id_req);
-
-            $query_id_obs= "SELECT * FROM `glpi_documentcategories` WHERE name = '".$req_obs_name."'";
-            $result_id_obs= $DB->doQuery($query_id_obs);
-            $observer = $DB->fetchAssoc($result_id_obs);
-
-            $documenso_categories[$requester["id"]]= $req_cat_name;
-            $documenso_categories[$observer["id"]]= $req_obs_name;
-        }
-
         if ($cancreate) {
             TemplateRenderer::getInstance()->display(
                 '@useditemsexport/export.html.twig',
@@ -170,7 +147,6 @@ class PluginUseditemsexportExport extends CommonDBTM
                     'action'      => $CFG_GLPI['root_doc'] . '/plugins/useditemsexport/front/export.form.php',
                     'users_id'    => $users_id,
                     'ticket_ids'  => $ticket_ids,
-                    'categories'  => $documenso_categories,
                 ],
             );
         }
@@ -241,7 +217,6 @@ class PluginUseditemsexportExport extends CommonDBTM
 
         $ticket_id  = $_POST['ticket_id'] ?? null;
         $filter = $_POST['filter_date'] ?? null;
-        $category_id = $_POST['category_id'] ?? null;
         $observations = $_POST['observations_text'] ?? null;
 
         if($ticket_id == 0){
@@ -251,11 +226,6 @@ class PluginUseditemsexportExport extends CommonDBTM
         if($filter !== "" && $filter !== null){
             $filter_date = DateTime::createFromFormat('Y-m-d', $filter);
         }
-
-        Toolbox::logInFile(
-            "useditemsexport",
-            "Category id: ". $category_id ."\n"
-        );
 
         $entity = new Entity();
         $entity->getFromDB($_SESSION['glpiactive_entity']);
@@ -268,6 +238,25 @@ class PluginUseditemsexportExport extends CommonDBTM
         }
         if (isset($entity->fields['phonenumber'])) {
             $entity_address .= __s('Phone') . ' : ' . $entity->fields['phonenumber'] . '<br />';
+        }
+
+        $category_id= 0;
+
+        // Se añaden las categorías de requester y observer
+        if($DB->tableExists("glpi_plugin_documenso_bridgeconfigs")){
+            $query_config= "SELECT * FROM `glpi_plugin_documenso_bridgeconfigs` WHERE id = 1";
+            $result_config= $DB->doQuery($query_config);
+            $configs = $DB->fetchAssoc($result_config);
+            $req_cat_name= $configs["category_name_requester"];
+            $req_obs_name= $configs["category_name_observer"];
+
+            $query_id_req= "SELECT * FROM `glpi_documentcategories` WHERE name = '".$req_cat_name."'";
+            $result_id_req= $DB->doQuery($query_id_req);
+            $requester = $DB->fetchAssoc($result_id_req);
+
+            $query_id_obs= "SELECT * FROM `glpi_documentcategories` WHERE name = '".$req_obs_name."'";
+            $result_id_obs= $DB->doQuery($query_id_obs);
+            $observer = $DB->fetchAssoc($result_id_obs);
         }
 
         $User = new User();
@@ -339,6 +328,12 @@ class PluginUseditemsexportExport extends CommonDBTM
 
                     $assigned_date = new DateTime($date_mod);
 
+                    // Si se crea el material ya asignado, se utiliza como fecha de asignación la de creación
+                    if(!$assigned){
+                        $assigned_date = new DateTime($item_datas['date_creation']);
+                        $assigned_date_parsed = $assigned_date->format('d/m/Y');
+                    }
+
                     // Filtra por fecha (elimina a los que son menores)
                     if($filter !== "" || $filter !== null){
                         if($filter_date > $assigned_date){
@@ -347,12 +342,6 @@ class PluginUseditemsexportExport extends CommonDBTM
                     }
 
                     $assigned_date_parsed = $assigned_date->format('d/m/Y');
-
-                    // Si se crea el material ya asignado, se utiliza como fecha de asignación la de creación
-                    if(!$assigned){
-                        $assigned_date = new DateTime($item_datas['date_creation']);
-                        $assigned_date_parsed = $assigned_date->format('d/m/Y');
-                    }
                 }
 
 
@@ -407,6 +396,26 @@ class PluginUseditemsexportExport extends CommonDBTM
         if($ticket_id === ""){
             $prefix= '';
         }
+        
+        // Se realiza el proceso de asignación de etiquetado automático
+        if($ticket_id !== "" && $DB->tableExists("glpi_plugin_documenso_bridgeconfigs")){
+            $query_ticket_users= "SELECT * FROM glpi_tickets_users WHERE tickets_id = '".$ticket_id."';";
+            $result= $DB->doQuery($query_ticket_users);
+            while ($row = $DB->fetchAssoc($result)) {
+                if($row["users_id"] == $users_id){
+
+                    // REQUESTER    
+                    if($row["type"] == 1){
+                        $category_id= $requester["id"];
+                    }
+                        
+                    // OBSERVER
+                    else if($row["type"] == 3){
+                        $category_id= $observer["id"];
+                    }
+                }
+            }
+        }
 
         $filename= $prefix . str_replace(' ', '_', strtolower($nombre_completo));
 
@@ -425,7 +434,7 @@ class PluginUseditemsexportExport extends CommonDBTM
         ]);
 
         // SE SUBE EL DOCUMENTO AL TICKET
-        if ($ticket_id) {
+        if ($ticket_id !== "") {
             $ticket = new Ticket();
             if ($ticket->getFromDB($ticket_id)) {
                 $doc_item = new Document_Item();
