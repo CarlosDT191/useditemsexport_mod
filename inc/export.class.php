@@ -129,8 +129,12 @@ class PluginUseditemsexportExport extends CommonDBTM
         $cancreate = self::canCreate();
 
         // Se añaden los identificadores de tickets los cuales están abiertos.
-        $query_ticket_ids= "SELECT * FROM `glpi_tickets` 
-                        WHERE status = 2 ORDER BY id DESC";
+        $query_ticket_ids = "SELECT DISTINCT t.id 
+                     FROM `glpi_tickets` t
+                     INNER JOIN `glpi_tickets_users` tu ON t.id = tu.tickets_id
+                     WHERE t.status = 2 
+                     AND tu.users_id = " . intval($users_id) . "
+                     ORDER BY t.id DESC";
         $result_ticket_ids= $DB->doQuery($query_ticket_ids);
 
         $ticket_ids = [];
