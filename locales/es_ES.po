@@ -100,3 +100,7 @@ msgstr "Nº de incidencia"
 #: templates/export.html.twig
 msgid "Date filter"
 msgstr "Filtrado por fecha"
+
+#: templates/export.html.twig
+msgid "Observations"
+msgstr "Observaciones"
