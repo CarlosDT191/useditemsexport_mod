@@ -118,6 +118,7 @@ class PluginUseditemsexportExport extends CommonDBTM
          * @var array $CFG_GLPI
          */
         global $CFG_GLPI;
+        global $DB;
 
         $users_id = $item->getField('id');
 
@@ -127,12 +128,49 @@ class PluginUseditemsexportExport extends CommonDBTM
         $canpurge  = self::canPurge();
         $cancreate = self::canCreate();
 
+        // Se añaden los identificadores de tickets los cuales están abiertos.
+        $query_ticket_ids= "SELECT * FROM `glpi_tickets` 
+                        WHERE status = 2 ORDER BY id DESC";
+        $result_ticket_ids= $DB->doQuery($query_ticket_ids);
+
+        $ticket_ids = [];
+        $ticket_ids[]= "----";
+
+        while ($row = $DB->fetchAssoc($result_ticket_ids)) {
+            $ticket_ids[$row['id']] = $row['id'];
+        }
+
+        $documenso_categories = [];
+        $documenso_categories[]= "----";
+
+        // Se añaden las categorías de requester y observer
+        if($DB->tableExists("glpi_plugin_documenso_bridgeconfigs")){
+            $query_config= "SELECT * FROM `glpi_plugin_documenso_bridgeconfigs` WHERE id = 1";
+            $result_config= $DB->doQuery($query_config);
+            $configs = $DB->fetchAssoc($result_config);
+            $req_cat_name= $configs["category_name_requester"];
+            $req_obs_name= $configs["category_name_observer"];
+
+            $query_id_req= "SELECT * FROM `glpi_documentcategories` WHERE name = '".$req_cat_name."'";
+            $result_id_req= $DB->doQuery($query_id_req);
+            $requester = $DB->fetchAssoc($result_id_req);
+
+            $query_id_obs= "SELECT * FROM `glpi_documentcategories` WHERE name = '".$req_obs_name."'";
+            $result_id_obs= $DB->doQuery($query_id_obs);
+            $observer = $DB->fetchAssoc($result_id_obs);
+
+            $documenso_categories[$requester["id"]]= $req_cat_name;
+            $documenso_categories[$observer["id"]]= $req_obs_name;
+        }
+
         if ($cancreate) {
             TemplateRenderer::getInstance()->display(
                 '@useditemsexport/export.html.twig',
                 [
-                    'action'  => $CFG_GLPI['root_doc'] . '/plugins/useditemsexport/front/export.form.php',
+                    'action'      => $CFG_GLPI['root_doc'] . '/plugins/useditemsexport/front/export.form.php',
                     'users_id'    => $users_id,
+                    'ticket_ids'  => $ticket_ids,
+                    'categories'  => $documenso_categories,
                 ],
             );
         }
@@ -203,10 +241,21 @@ class PluginUseditemsexportExport extends CommonDBTM
 
         $ticket_id  = $_POST['ticket_id'] ?? null;
         $filter = $_POST['filter_date'] ?? null;
+        $category_id = $_POST['category_id'] ?? null;
+        $observations = $_POST['observations_text'] ?? null;
+
+        if($ticket_id == 0){
+            $ticket_id= "";
+        }
 
         if($filter !== "" && $filter !== null){
             $filter_date = DateTime::createFromFormat('Y-m-d', $filter);
         }
+
+        Toolbox::logInFile(
+            "useditemsexport",
+            "Category id: ". $category_id ."\n"
+        );
 
         $entity = new Entity();
         $entity->getFromDB($_SESSION['glpiactive_entity']);
@@ -267,7 +316,12 @@ class PluginUseditemsexportExport extends CommonDBTM
                     $device_model_name = $device_model['name'];
 
                     // Se obtiene la fecha de asignación
-                    $query_date= "SELECT * FROM `glpi_logs` WHERE itemtype = '".$itemtype."' AND items_id= '".$item_datas['id']."' AND new_value LIKE 'Asignado%' ORDER BY date_mod DESC LIMIT 1";
+                    $query_date= "SELECT * FROM `glpi_logs` 
+                                  WHERE itemtype = '".$itemtype."' 
+                                        AND items_id= '".$item_datas['id']."' 
+                                        AND new_value 
+                                        LIKE 'Asignado%' 
+                                  ORDER BY date_mod DESC LIMIT 1";
                     
                     $result_date= $DB->doQuery($query_date);
 
@@ -301,7 +355,7 @@ class PluginUseditemsexportExport extends CommonDBTM
                     }
                 }
 
-                // ITEMS A MODIFICAR
+
                 $items_for_twig[] = [
                     'serial'          => $item_datas['serial'] ?? '',
                     'otherserial'     => $item_datas['otherserial'] ?? '',
@@ -314,6 +368,9 @@ class PluginUseditemsexportExport extends CommonDBTM
             }
         }
 
+        $friendly_name_user= $User->fields['realname'] . ', ' . $User->fields['firstname'];
+        $friendly_name_author= $Author->fields['realname'] . ', ' . $Author->fields['firstname'];
+
         $generation_date= new DateTime();
         $generation_date_parsed=  $generation_date->format('d/m/Y');
 
@@ -323,11 +380,12 @@ class PluginUseditemsexportExport extends CommonDBTM
                 'entity_address' => $entity_address,
                 'refnumber'      => $refnumber,
                 'items'          => $items_for_twig,
-                'author_name'    => $Author->getFriendlyName(),
-                'user_name'      => $User->getFriendlyName(),
+                'author_name'    => $friendly_name_author,
+                'user_name'      => $friendly_name_user,
                 'config'         => $useditemsexport_config,
                 'generationdate' => $generation_date_parsed,
-                'ticket_id'      => $ticket_id
+                'ticket_id'      => $ticket_id,
+                "observations"   => $observations,
             ],
         );
 
@@ -339,8 +397,22 @@ class PluginUseditemsexportExport extends CommonDBTM
         $pdf->setTotalCount($total_count);
         $contentPDF = $pdf->Output('', 'S');
 
-        file_put_contents(GLPI_UPLOAD_DIR . '/' . $refnumber . '.pdf', $contentPDF);
-        $documents_id = self::createDocument($refnumber);
+        $firstname = $User->fields['firstname'];
+        $realname  = $User->fields['realname'];
+
+        $nombre_completo = trim($firstname . ' ' . $realname);
+
+        $prefix= '#' . $ticket_id . '_';
+        
+        if($ticket_id === ""){
+            $prefix= '';
+        }
+
+        $filename= $prefix . str_replace(' ', '_', strtolower($nombre_completo));
+
+        // NOMBRE DE ARCHIVO PDF
+        file_put_contents(GLPI_UPLOAD_DIR . '/' . $filename . '.pdf', $contentPDF);
+        $documents_id = self::createDocument($filename, $category_id);
 
         $export = new self();
         $export->add([
@@ -352,15 +424,29 @@ class PluginUseditemsexportExport extends CommonDBTM
             'documents_id' => $documents_id,
         ]);
 
+        // SE SUBE EL DOCUMENTO AL TICKET
+        if ($ticket_id) {
+            $ticket = new Ticket();
+            if ($ticket->getFromDB($ticket_id)) {
+                $doc_item = new Document_Item();
+                $doc_item->add([
+                    'documents_id' => $documents_id, // El ID del documento
+                    'itemtype'     => 'Ticket',           // Tipo de objeto al que se vincula
+                    'items_id'     => $ticket_id,     // El ID del ticket (tu "id")
+                ]);
+            }
+        }
+
         return true;
     }
 
     /**
      * Store Document into GLPi DB
      * @param string $refnumber
+     * @param integer $document_category_id Identificador de la categoría de documento.
      * @return integer id of Document
      */
-    public static function createDocument($refnumber)
+    public static function createDocument($refnumber, $document_category_id)
     {
         $doc = new Document();
 
@@ -368,7 +454,7 @@ class PluginUseditemsexportExport extends CommonDBTM
         $input['entities_id']           = $_SESSION['glpiactive_entity'];
         $input['name']                  = __s('Used-Items-Export', 'useditemsexport') . '-' . $refnumber;
         $input['upload_file']           = $refnumber . '.pdf';
-        $input['documentcategories_id'] = 0;
+        $input['documentcategories_id'] = $document_category_id;
         $input['mime']                  = 'application/pdf';
         $input['date_mod']              = date('Y-m-d H:i:s');
         $input['users_id']              = Session::getLoginUserID();

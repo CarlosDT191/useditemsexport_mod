@@ -35,17 +35,35 @@
         <span>{{ __("Generate new export", 'useditemsexport') }}</span>
     </div>
 
-    {{ fields.textField(
-      'ticket_id',
-      '',
-      __('Ticket id', 'useditemsexport'), 
-      {'type': 'number', 'step': 'any', 'min': '1'}
+    {{ fields.dropdownArrayField(
+        'ticket_id',
+        null,
+        ticket_ids,
+        __('Ticket id', 'useditemsexport')
     ) }}
+
 
     {{ fields.dateField(
         'filter_date',
         '',
         __('Date filter', 'useditemsexport')
+    ) }}
+
+    {{ fields.dropdownArrayField(
+        'category_id',
+        null,
+        categories,
+        'Categoría del documento'
+    ) }}
+
+    {{ fields.textField(
+        'observations_text',
+        null,
+        'Observaciones',
+        {
+            'multiline': true,
+            'rows': 3
+        }
     ) }}
 
     <div class="hr"></div>

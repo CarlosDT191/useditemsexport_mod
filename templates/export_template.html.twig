@@ -112,11 +112,12 @@
     <!-- Título -->
     <h3>OBSERVACIONES</h3>
 
-    <!-- Tabla de una celda -->
-    <table style="border:1px solid #000; width:100%; border-collapse: collapse; margin-bottom: 10px;">
+    <!-- Tabla de la celda de observaciones (hay que modificar valores para que la firma sea estática) -->
+    <table style="border:1px solid #000; width:100%; border-collapse: collapse; margin-bottom: 10px;" cellpadding="5">
         <tr>
-            <td style="border:1px solid #000; padding:30px;">
-                {{ observaciones_tabla ?? '' }} <br><br><br>
+            <td style="border:1px solid #000; padding:30px; text-align: justify;">
+                {{ observations ?? '' }} 
+                <br><br>
             </td>
         </tr>
     </table>
