@@ -144,6 +144,9 @@ class PluginUseditemsexportExport extends CommonDBTM
             $ticket_ids[$row['id']] = $row['id'];
         }
 
+        $devolution[]= "Asignación de material";
+        $devolution[]= "Devolución de material";
+
         if ($cancreate) {
             TemplateRenderer::getInstance()->display(
                 '@useditemsexport/export.html.twig',
@@ -151,6 +154,7 @@ class PluginUseditemsexportExport extends CommonDBTM
                     'action'      => $CFG_GLPI['root_doc'] . '/plugins/useditemsexport/front/export.form.php',
                     'users_id'    => $users_id,
                     'ticket_ids'  => $ticket_ids,
+                    'devolution'  => $devolution,
                 ],
             );
         }
@@ -220,6 +224,7 @@ class PluginUseditemsexportExport extends CommonDBTM
         $useditemsexport_config = $_SESSION['plugins']['useditemsexport']['config'];
 
         $ticket_id  = $_POST['ticket_id'] ?? null;
+        $devolution = $_POST['devolution'] ?? null;
         $filter = $_POST['filter_date'] ?? null;
         $observations = $_POST['observations_text'] ?? null;
 
@@ -246,8 +251,8 @@ class PluginUseditemsexportExport extends CommonDBTM
 
         $category_id= 0;
 
-        // Se añaden las categorías de requester y observer
-        if($DB->tableExists("glpi_plugin_documenso_bridgeconfigs")){
+        // Se recogen las categorías de requester y observer
+        if($DB->tableExists("glpi_plugin_documenso_bridgeconfigs") && $ticket_id !== ""){
             $query_config= "SELECT * FROM `glpi_plugin_documenso_bridgeconfigs` WHERE id = 1";
             $result_config= $DB->doQuery($query_config);
             $configs = $DB->fetchAssoc($result_config);
@@ -272,13 +277,32 @@ class PluginUseditemsexportExport extends CommonDBTM
         $allUsedItemsForUser = self::getAllUsedItemsForUser($users_id);
         $total_count = 0;
         $manufacturer_name= "";
+        $title_doc= "";
+        $date_title= "";
+
+        $state_id= 0;
 
         // Se recoge el id del estado "Asignado"
-        $query_state= "SELECT * FROM `glpi_states` 
-                        WHERE name = 'Asignado'";
-        $result_state= $DB->doQuery($query_state);
-        $state = $DB->fetchAssoc($result_state);
-        $state_id = $state['id'];
+        if(!$devolution){
+            $query_state= "SELECT * FROM `glpi_states` 
+                            WHERE name = 'Asignado'";
+            $result_state= $DB->doQuery($query_state);
+            $state = $DB->fetchAssoc($result_state);
+            $state_id = $state['id'];
+            $title_doc= "ASIGNACIÓN DE MATERIAL";
+            $date_title= __('Assignation date', 'useditemsexport');
+        }
+
+        // Se recoge el id del estado "Libre"
+        else{
+            $query_state= "SELECT * FROM `glpi_states` 
+                            WHERE name = 'Libre'";
+            $result_state= $DB->doQuery($query_state);
+            $state = $DB->fetchAssoc($result_state);
+            $state_id = $state['id'];
+            $title_doc= "DEVOLUCIÓN DE MATERIAL";
+            $date_title= __('Devolution date', 'useditemsexport');
+        }
 
         // Primer bucle (itera sobre los tipos de materiales: Ordenador, Monitor, ...)
         foreach ($allUsedItemsForUser as $itemtype => $used_items) {
@@ -308,23 +332,57 @@ class PluginUseditemsexportExport extends CommonDBTM
                     $device_model = $DB->fetchAssoc($result);
                     $device_model_name = $device_model['name'];
 
-                    // Se obtiene la fecha de asignación
+                    // Se obtiene la fecha de asignación accediendo al ÚLTIMO CAMBIO A ASIGNADO / LIBRE
                     $query_date= "SELECT * FROM `glpi_logs` 
                                   WHERE itemtype = '".$itemtype."' 
                                         AND items_id= '".$item_datas['id']."' 
-                                        AND new_value 
-                                        LIKE 'Asignado%' 
+                                        AND new_id= '".$state_id."'
+                                        AND id_search_option= 31
                                   ORDER BY date_mod DESC LIMIT 1";
                     
                     $result_date= $DB->doQuery($query_date);
 
+                    // Se comprueba que el material esté ahora mismo Asignado / libre
+                    if($state_id != $item_datas["states_id"]){
+                        continue;
+                    }
+
+                    // Si no se encontró ningún log, significa que se creó con estado Asignado / Libre
                     if($DB->numrows($result_date)=== 0){
                         $assigned= false;
                     }
 
-                    // Se comprueba que el material esté ahora mismo asignado
-                    if($state_id != $item_datas["states_id"]){
-                        continue;
+                    // Si se ejecuta la devolución de material...
+                    if($devolution){
+                        $query_change_assign_log= "SELECT * FROM `glpi_logs` 
+                                            WHERE itemtype = '".$itemtype."' 
+                                                    AND items_id= '".$item_datas['id']."' 
+                                                    AND old_value LIKE 'Asignado%'
+                                            ORDER BY date_mod DESC LIMIT 1";
+                        $result_change_assign_log= $DB->doQuery($query_change_assign_log);
+                        
+                        // Se comprueba si hubo un cambio de estado de Asignado a otro valor
+                        if($DB->numrows($result_change_assign_log) === 0){
+                            continue;
+                        }
+                        
+                        $query_reassignation=   "SELECT * FROM `glpi_logs` 
+                                                WHERE itemtype = '".$itemtype."' 
+                                                        AND items_id= '".$item_datas['id']."' 
+                                                        AND id_search_option= 70
+                                                ORDER BY date_mod DESC LIMIT 1";
+                        $result_reassignation= $DB->doQuery($query_reassignation);
+
+                        // Se comprueba si hubo una reasignación de material previa (cambio de material a otro usuario)
+                        if($DB->numrows($result_reassignation) !== 0){
+                            $change_assign_log = $DB->fetchAssoc($result_change_assign_log);
+                            $result_reassignation = $DB->fetchAssoc($result_reassignation);
+                            
+                            // Si hubo una reasignación, se comprueba que fue antes del último log de cambio de estado
+                            if($change_assign_log["date_mod"] < $result_reassignation["date_mod"]){
+                                continue;
+                            }
+                        }
                     }
                     
                     $date_mod_instance = $DB->fetchAssoc($result_date);
@@ -334,6 +392,13 @@ class PluginUseditemsexportExport extends CommonDBTM
 
                     // Si se crea el material ya asignado, se utiliza como fecha de asignación la de creación
                     if(!$assigned){
+
+                        // Los materiales creados con estado Libre no se añaden en la devolución 
+                        // (ya que es obligatorio que antes estuviese como Asignado)
+                        if($devolution){
+                            continue;
+                        }
+
                         $assigned_date = new DateTime($item_datas['date_creation']);
                         $assigned_date_parsed = $assigned_date->format('d/m/Y');
                     }
@@ -379,6 +444,8 @@ class PluginUseditemsexportExport extends CommonDBTM
                 'generationdate' => $generation_date_parsed,
                 'ticket_id'      => $ticket_id,
                 "observations"   => $observations,
+                'subtitle'       => $title_doc,
+                'date_title'     => $date_title,
             ],
         );
 

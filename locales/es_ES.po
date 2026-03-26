@@ -90,6 +90,10 @@ msgid "Assignation date"
 msgstr "Fecha de asignación"
 
 #: templates/export_template.html.twig
+msgid "Devolution date"
+msgstr "Fecha de devolución"
+
+#: templates/export_template.html.twig
 msgid "Serial number"
 msgstr "Nº de serie"
 
@@ -104,3 +108,7 @@ msgstr "Filtrado por fecha"
 #: templates/export.html.twig
 msgid "Observations"
 msgstr "Observaciones"
+
+#: templates/export.html.twig
+msgid "Document type"
+msgstr "Tipo de documento"

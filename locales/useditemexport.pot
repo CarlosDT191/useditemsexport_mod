@@ -93,8 +93,12 @@ msgstr ""
 msgid "Portrait"
 msgstr ""
 
-#: templates/export.html.twig
+#: templates/export_template.html.twig
 msgid "Assignation date"
+msgstr ""
+
+#: templates/export_template.html.twig
+msgid "Devolution date"
 msgstr ""
 
 #: templates/export.html.twig
@@ -107,4 +111,8 @@ msgstr ""
 
 #: templates/export.html.twig
 msgid "Observations"
+msgstr ""
+
+#: templates/export.html.twig
+msgid "Document type"
 msgstr ""

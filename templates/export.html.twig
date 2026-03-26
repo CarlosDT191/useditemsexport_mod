@@ -42,6 +42,13 @@
         __('Ticket id', 'useditemsexport')
     ) }}
 
+    {{ fields.dropdownArrayField(
+        'devolution',
+        null,
+        devolution,
+        __('Document type', 'useditemsexport')
+    ) }}
+
 
     {{ fields.dateField(
         'filter_date',
