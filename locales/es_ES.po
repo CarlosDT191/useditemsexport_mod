@@ -99,7 +99,7 @@ msgstr "Nº de serie"
 
 #: templates/export.html.twig
 msgid "Ticket id"
-msgstr "Nº de incidencia"
+msgstr "Nº de ticket"
 
 #: templates/export.html.twig
 msgid "Date filter"
