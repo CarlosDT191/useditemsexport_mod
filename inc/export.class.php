@@ -227,6 +227,9 @@ class PluginUseditemsexportExport extends CommonDBTM
         $devolution = $_POST['devolution'] ?? null;
         $filter = $_POST['filter_date'] ?? null;
         $observations = $_POST['observations_text'] ?? null;
+        $observations_512 = $observations !== null 
+            ? substr($observations, 0, 512) 
+            : null;
 
         if($ticket_id == 0){
             $ticket_id= "";
@@ -281,6 +284,7 @@ class PluginUseditemsexportExport extends CommonDBTM
         $date_title= "";
 
         $state_id= 0;
+        $exceded_rows= 0;
 
         // Se recoge el id del estado "Asignado"
         if(!$devolution){
@@ -311,6 +315,13 @@ class PluginUseditemsexportExport extends CommonDBTM
             foreach ($used_items as $item_datas) {
                 // Variable que comprueba si hubo un cambio de asignación
                 $assigned= true;
+
+                if($total_count >= 20){
+                    $observations_512= null;
+                    if($total_count == 22){
+                        continue;
+                    }
+                }
                 
                 $total_count++;
                 $device_model_name= "feb";
@@ -443,7 +454,7 @@ class PluginUseditemsexportExport extends CommonDBTM
                 'config'         => $useditemsexport_config,
                 'generationdate' => $generation_date_parsed,
                 'ticket_id'      => $ticket_id,
-                "observations"   => $observations,
+                "observations"   => $observations_512,
                 'subtitle'       => $title_doc,
                 'date_title'     => $date_title,
             ],

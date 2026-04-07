@@ -149,52 +149,57 @@
         {% set bloques = (observations|length // 150) %}
     {% endif %}
 
-    {% set spacing = 10 - (items|length) - bloques %}
+
+    {% set spacing = 15 - (items|length) - bloques %}
     <!-- Tabla que se usa para calcular las coordenadas estáticas de la firma -->
     <table style="border: none;" cellpading="2">
         <tr>
             <td>
-                {% for i in 0..spacing %}
-                    <br>
-                {% endfor %}
+                {% if spacing >= 0 %}
+                    {% for i in 0..spacing %}
+                        <br>
+                    {% endfor %}
+                {% endif %}
             </td>
         </tr>
     </table>
 
     <!-- Tabla de los CAMPOS DE FIRMA -->
-    <table class="signature-table" cellpadding="2">
-        <tr>
-            <td style="width: 33%; border: 2px solid #000000; text-align: center;">
-                <strong>Fdo. Dpto Informática</strong>
-            </td>
-            <td style="width: 33%; border: 2px solid #000000; text-align: center;">
-                <strong>Fdo. Personal Recepción</strong>
-            </td>
-            <td style="width: 33%; border: 2px solid #000000; text-align: center;">
-                <strong>Fdo. Destinatario</strong>
-            </td>
-        </tr>
-        <tr>
-            <td  style="width: 33%; border: 2px solid #000000;">
-                <br><br><br><br><br><br>
-            </td>
-            <td  style="width: 33%; border: 2px solid #000000;">
-                <br><br><br><br><br><br>
-            </td>
-            <td  style="width: 33%; border: 2px solid #000000;">
-                <br><br><br><br><br><br>
-            </td>
-        </tr>
-         <tr>
-            <td style="width: 33%; border: 2px solid #000000; text-align: center;">
-                {{ author_name }}
-            </td>
-            <td style="width: 33%; border: 2px solid #000000; text-align: center;">
+    <div style="page-break-inside: avoid;">
+        <table class="signature-table" cellpadding="2">
+            <tr>
+                <td style="width: 33%; border: 2px solid #000000; text-align: center;">
+                    <strong>Fdo. Dpto Informática</strong>
+                </td>
+                <td style="width: 33%; border: 2px solid #000000; text-align: center;">
+                    <strong>Fdo. Personal Recepción</strong>
+                </td>
+                <td style="width: 33%; border: 2px solid #000000; text-align: center;">
+                    <strong>Fdo. Destinatario</strong>
+                </td>
+            </tr>
+            <tr>
+                <td  style="width: 33%; border: 2px solid #000000;">
+                    <br><br><br><br><br><br>
+                </td>
+                <td  style="width: 33%; border: 2px solid #000000;">
+                    <br><br><br><br><br><br>
+                </td>
+                <td  style="width: 33%; border: 2px solid #000000;">
+                    <br><br><br><br><br><br>
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 33%; border: 2px solid #000000; text-align: center;">
+                    {{ author_name }}
+                </td>
+                <td style="width: 33%; border: 2px solid #000000; text-align: center;">
 
-            </td>
-            <td style="width: 33%; border: 2px solid #000000; text-align: center;">
-                {{ user_name }}
-            </td>
-        </tr>
-    </table>
+                </td>
+                <td style="width: 33%; border: 2px solid #000000; text-align: center;">
+                    {{ user_name }}
+                </td>
+            </tr>
+        </table>
+    </div>
 </page>
