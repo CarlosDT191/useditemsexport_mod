@@ -51,7 +51,7 @@ msgstr "Formato"
 
 #: setup.php:100 inc/config.class.php:48 inc/export.class.php:46
 msgid "Used items export"
-msgstr "Exportación de objetos usados"
+msgstr "Documento sobre entrega o devolución de materiales"
 
 #: inc/export.class.php:163
 msgid "Reference number of export"
