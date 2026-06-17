@@ -29,8 +29,6 @@
  * -------------------------------------------------------------------------
  */
 
-include(__DIR__ . '/../../../inc/includes.php');
-
 Session::checkLoginUser();
 
 $PluginUseditemsexportExport = new PluginUseditemsexportExport();

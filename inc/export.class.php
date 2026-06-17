@@ -133,7 +133,7 @@ class PluginUseditemsexportExport extends CommonDBTM
                      FROM `glpi_tickets` t
                      INNER JOIN `glpi_tickets_users` tu ON t.id = tu.tickets_id
                      WHERE t.status = 2 
-                     AND tu.users_id = " . intval($users_id) . "
+                     AND tu.users_id = " . intval($users_id) . " AND tu.type != 2
                      ORDER BY t.id DESC";
         $result_ticket_ids= $DB->doQuery($query_ticket_ids);
 
@@ -279,7 +279,6 @@ class PluginUseditemsexportExport extends CommonDBTM
         $items_for_twig = [];
         $allUsedItemsForUser = self::getAllUsedItemsForUser($users_id);
         $total_count = 0;
-        $manufacturer_name= "";
         $title_doc= "";
         $date_title= "";
 
@@ -323,8 +322,8 @@ class PluginUseditemsexportExport extends CommonDBTM
                     }
                 }
                 
-                $total_count++;
-                $device_model_name= "feb";
+                $device_model_name= "";
+                $manufacturer_name= "";
                 
                 $Manufacturer = new Manufacturer();
                 if ($Manufacturer->getFromDB($item_datas['manufacturers_id'])) {
@@ -336,94 +335,98 @@ class PluginUseditemsexportExport extends CommonDBTM
                 $table_name= "glpi_" . strtolower($itemtype) . "models";
 
                 // Se comprueba que exista el modelo y que no ha fallado la consulta a la BD
-                if($model_id !== "0"){
+                if($model_id !== 0){
                     // Se obtiene el modelo del item específico
                     $query= "SELECT * FROM `$table_name` WHERE id = '".$model_id."'";
                     $result= $DB->doQuery($query);
                     $device_model = $DB->fetchAssoc($result);
-                    $device_model_name = $device_model['name'];
+                    if ($device_model) {
+                        $device_model_name = $device_model['name'];
+                    }
+                }
 
-                    // Se obtiene la fecha de asignación accediendo al ÚLTIMO CAMBIO A ASIGNADO / LIBRE
-                    $query_date= "SELECT * FROM `glpi_logs` 
-                                  WHERE itemtype = '".$itemtype."' 
-                                        AND items_id= '".$item_datas['id']."' 
-                                        AND new_id= '".$state_id."'
-                                        AND id_search_option= 31
-                                  ORDER BY date_mod DESC LIMIT 1";
+                // Se obtiene la fecha de asignación accediendo al ÚLTIMO CAMBIO A ASIGNADO / LIBRE
+                $query_date= "SELECT * FROM `glpi_logs` 
+                                WHERE itemtype = '".$itemtype."' 
+                                    AND items_id= '".$item_datas['id']."' 
+                                    AND new_id= '".$state_id."'
+                                    AND id_search_option= 31
+                                ORDER BY date_mod DESC LIMIT 1";
+                
+                $result_date= $DB->doQuery($query_date);
+
+                // Se comprueba que el material esté ahora mismo Asignado / libre
+                if($state_id != $item_datas["states_id"]){
+                    continue;
+                }
+
+                // Si no se encontró ningún log, significa que se creó con estado Asignado / Libre
+                if($DB->numrows($result_date)=== 0){
+                    $assigned= false;
+                }
+
+                // Si se ejecuta la devolución de material se depuran los resultados correctos
+                if($devolution){
+                    $query_change_assign_log= "SELECT * FROM `glpi_logs` 
+                                        WHERE itemtype = '".$itemtype."' 
+                                                AND items_id= '".$item_datas['id']."' 
+                                                AND old_value LIKE 'Asignado%'
+                                        ORDER BY date_mod DESC LIMIT 1";
+                    $result_change_assign_log= $DB->doQuery($query_change_assign_log);
                     
-                    $result_date= $DB->doQuery($query_date);
+                    // Se comprueba si hubo un cambio de estado de Asignado a otro valor
+                    if($DB->numrows($result_change_assign_log) === 0){
+                        continue;
+                    }
+                    
+                    $query_reassignation=   "SELECT * FROM `glpi_logs` 
+                                            WHERE itemtype = '".$itemtype."' 
+                                                    AND items_id= '".$item_datas['id']."' 
+                                                    AND id_search_option= 70
+                                            ORDER BY date_mod DESC LIMIT 1";
+                    $result_reassignation= $DB->doQuery($query_reassignation);
 
-                    // Se comprueba que el material esté ahora mismo Asignado / libre
-                    if($state_id != $item_datas["states_id"]){
+                    // Se comprueba si hubo una reasignación de material previa (cambio de material a otro usuario)
+                    if($DB->numrows($result_reassignation) !== 0){
+                        $change_assign_log = $DB->fetchAssoc($result_change_assign_log);
+                        $result_reassignation = $DB->fetchAssoc($result_reassignation);
+                        
+                        // Si hubo una reasignación, se comprueba que fue antes del último log de cambio de estado
+                        if($change_assign_log["date_mod"] < $result_reassignation["date_mod"]){
+                            continue;
+                        }
+                    }
+                }
+        
+                $date_mod_instance = $DB->fetchAssoc($result_date);
+                
+                if($date_mod_instance){
+                    $date_mod = $date_mod_instance['date_mod'];
+                    $assigned_date = new DateTime($date_mod);
+                }
+
+                // Si se crea el material ya asignado, se utiliza como fecha de asignación la de creación
+                if(!$assigned){
+
+                    // Los materiales creados con estado Libre no se añaden en la devolución 
+                    // (ya que es obligatorio que antes estuviese como Asignado)
+                    if($devolution){
                         continue;
                     }
 
-                    // Si no se encontró ningún log, significa que se creó con estado Asignado / Libre
-                    if($DB->numrows($result_date)=== 0){
-                        $assigned= false;
-                    }
-
-                    // Si se ejecuta la devolución de material...
-                    if($devolution){
-                        $query_change_assign_log= "SELECT * FROM `glpi_logs` 
-                                            WHERE itemtype = '".$itemtype."' 
-                                                    AND items_id= '".$item_datas['id']."' 
-                                                    AND old_value LIKE 'Asignado%'
-                                            ORDER BY date_mod DESC LIMIT 1";
-                        $result_change_assign_log= $DB->doQuery($query_change_assign_log);
-                        
-                        // Se comprueba si hubo un cambio de estado de Asignado a otro valor
-                        if($DB->numrows($result_change_assign_log) === 0){
-                            continue;
-                        }
-                        
-                        $query_reassignation=   "SELECT * FROM `glpi_logs` 
-                                                WHERE itemtype = '".$itemtype."' 
-                                                        AND items_id= '".$item_datas['id']."' 
-                                                        AND id_search_option= 70
-                                                ORDER BY date_mod DESC LIMIT 1";
-                        $result_reassignation= $DB->doQuery($query_reassignation);
-
-                        // Se comprueba si hubo una reasignación de material previa (cambio de material a otro usuario)
-                        if($DB->numrows($result_reassignation) !== 0){
-                            $change_assign_log = $DB->fetchAssoc($result_change_assign_log);
-                            $result_reassignation = $DB->fetchAssoc($result_reassignation);
-                            
-                            // Si hubo una reasignación, se comprueba que fue antes del último log de cambio de estado
-                            if($change_assign_log["date_mod"] < $result_reassignation["date_mod"]){
-                                continue;
-                            }
-                        }
-                    }
-                    
-                    $date_mod_instance = $DB->fetchAssoc($result_date);
-                    $date_mod = $date_mod_instance['date_mod'];
-
-                    $assigned_date = new DateTime($date_mod);
-
-                    // Si se crea el material ya asignado, se utiliza como fecha de asignación la de creación
-                    if(!$assigned){
-
-                        // Los materiales creados con estado Libre no se añaden en la devolución 
-                        // (ya que es obligatorio que antes estuviese como Asignado)
-                        if($devolution){
-                            continue;
-                        }
-
-                        $assigned_date = new DateTime($item_datas['date_creation']);
-                        $assigned_date_parsed = $assigned_date->format('d/m/Y');
-                    }
-
-                    // Filtra por fecha (elimina a los que son menores)
-                    if($filter !== "" || $filter !== null){
-                        if($filter_date > $assigned_date){
-                            continue;
-                        }
-                    }
-
+                    $assigned_date = new DateTime($item_datas['date_creation']);
                     $assigned_date_parsed = $assigned_date->format('d/m/Y');
                 }
 
+                // Filtra por fecha (elimina a los que son menores)
+                if($filter !== "" && $filter !== null){
+                    if($filter_date > $assigned_date){
+                        continue;
+                    }
+                }
+
+                $assigned_date_parsed = $assigned_date->format('d/m/Y');
+                
 
                 $items_for_twig[] = [
                     'serial'          => $item_datas['serial'] ?? '',
@@ -434,6 +437,9 @@ class PluginUseditemsexportExport extends CommonDBTM
                     'assignationdate' => $assigned_date_parsed,
                     'type'            => $item_obj->getTypeName(1),
                 ];
+
+                // Se añade el material al contador de materiales del documento
+                $total_count++;
             }
         }
 
