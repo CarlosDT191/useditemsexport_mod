@@ -413,7 +413,7 @@ class PluginUseditemsexportExport extends CommonDBTM
                     $assigned_date_parsed = $assigned_date->format('d/m/Y');
                 }
 
-                // Filtra por fecha (elimina a los que son menores)
+                // Filtra por fecha (elimina a los materiales con fechas más antiguas al del filtrado)
                 if($filter !== "" && $filter !== null){
                     if($filter_date > $assigned_date){
                         continue;
@@ -483,6 +483,7 @@ class PluginUseditemsexportExport extends CommonDBTM
                 "observations"   => $observations_512,
                 'subtitle'       => $title_doc,
                 'date_title'     => $date_title,
+                'n_bloques'        => $lines_count,
             ],
         );
 

@@ -101,12 +101,9 @@
             </td>
         </tr>
 
-        {% set bloques = 0 %}
+        {% set bloques = n_bloques %}
         {# Instancias de cada material #}
         {% for item in items %}
-            {% set manufacturer_blocks = (item.manufacturer|length // 21) %}
-            {% set model_blocks = (item.model|length // 30) %}
-            {% set bloques = bloques + max(manufacturer_blocks, model_blocks) + 1 %}
             <tr>
                 <td style="width: 15%; padding: 15px; border: 1px solid #000; border-left: 2px solid #000; {% if loop.last %} border-bottom: 2px solid #000; {% endif %}">
                     {{ item.serial }}</td> {# Nº de serie #}
@@ -201,7 +198,7 @@
             </tr>
             <tr>
                 <td  style="width: 33%; border: 2px solid #000000;">
-                    <br><br><br><br><br><br>
+                    {{ bloques }}<br><br><br><br><br>
                 </td>
                 <td  style="width: 33%; border: 2px solid #000000;">
                     <br><br><br><br><br><br>
