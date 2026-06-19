@@ -101,8 +101,12 @@
             </td>
         </tr>
 
+        {% set bloques = 0 %}
         {# Instancias de cada material #}
         {% for item in items %}
+            {% set manufacturer_blocks = (item.manufacturer|length // 21) %}
+            {% set model_blocks = (item.model|length // 30) %}
+            {% set bloques = bloques + max(manufacturer_blocks, model_blocks) + 1 %}
             <tr>
                 <td style="width: 15%; padding: 15px; border: 1px solid #000; border-left: 2px solid #000; {% if loop.last %} border-bottom: 2px solid #000; {% endif %}">
                     {{ item.serial }}</td> {# Nº de serie #}
@@ -144,13 +148,28 @@
     </p>
 
     {% if observations is same as('') %}
-        {% set bloques = 0 %}
+        {% set bloques_observaciones = 0 %}
     {% else %}
-        {% set bloques = (observations|length // 150) %}
+        {% set bloques_observaciones = (observations|length // 150) %}
     {% endif %}
 
+    {#
+        **********************************************************************************
+                POSIBLE PUNTO CRÍTICO EN CASO DE ERROR DE GENERACIÓN DE DOCUMENTO
+        **********************************************************************************
+    }
 
-    {% set spacing = 15 - (items|length) - bloques %}
+    {# Valor inicial de espaciado para que la firma se ubique lo más abajo posible #}
+    {% set initial_spacing = 27 %}
+
+    {# Valor inicial de espaciado para los documentos que tienen una gran cantidad de elementos #}
+    {% if (items|length) >= 6 %}
+        {# No se modifica el espaciado inicial si hay pocos elementos el cual alguno ocupa muchas líneas #}
+        {% if bloques - (items|length) < 4 %}
+            {% set initial_spacing = 22 %}
+        {% endif %}
+    {% endif %}
+    {% set spacing = initial_spacing - bloques - bloques_observaciones %}
     <!-- Tabla que se usa para calcular las coordenadas estáticas de la firma -->
     <table style="border: none;" cellpading="2">
         <tr>
@@ -163,6 +182,8 @@
             </td>
         </tr>
     </table>
+
+    {# FINAL DE PUNTO CRÍTICO #}
 
     <!-- Tabla de los CAMPOS DE FIRMA -->
     <div style="page-break-inside: avoid;">

@@ -307,6 +307,8 @@ class PluginUseditemsexportExport extends CommonDBTM
             $date_title= __('Devolution date', 'useditemsexport');
         }
 
+        $lines_count= 0;
+
         // Primer bucle (itera sobre los tipos de materiales: Ordenador, Monitor, ...)
         foreach ($allUsedItemsForUser as $itemtype => $used_items) {
             $item_obj = getItemForItemtype($itemtype);
@@ -314,13 +316,6 @@ class PluginUseditemsexportExport extends CommonDBTM
             foreach ($used_items as $item_datas) {
                 // Variable que comprueba si hubo un cambio de asignación
                 $assigned= true;
-
-                if($total_count >= 20){
-                    $observations_512= null;
-                    if($total_count == 22){
-                        continue;
-                    }
-                }
                 
                 $device_model_name= "";
                 $manufacturer_name= "";
@@ -427,6 +422,31 @@ class PluginUseditemsexportExport extends CommonDBTM
 
                 $assigned_date_parsed = $assigned_date->format('d/m/Y');
                 
+                $manufacturer_count = intdiv(strlen($manufacturer_name), 21);
+                $model_count = intdiv(strlen($device_model_name), 30);        
+
+                $lines_count+= max($manufacturer_count, $model_count) + 1;
+
+                /**********************************************************************************
+                        POSIBLE PUNTO CRÍTICO EN CASO DE ERROR DE GENERACIÓN DE DOCUMENTO
+                ***********************************************************************************/
+
+                // Motivo principal si ocurre un error de generación de documento: 
+                // los campos de firma superan el límite inferior del documento ya sea por cantidad de elementos o por el número de líneas
+
+                // Primer límite de líneas: Eliminar comentario.
+                if($lines_count >= 20){
+                    $observations_512= null;
+                    // Segundo límite de líneas: Capar los materiales que se incluyen en el documento.
+                    if($lines_count >= 25 || $total_count == 22){
+                        $lines_count-= max($manufacturer_count, $model_count) + 1;
+                        continue;
+                    }
+                }
+
+                /**********************************************************************************
+                                            FINAL PUNTO CRÍTICO
+                ***********************************************************************************/
 
                 $items_for_twig[] = [
                     'serial'          => $item_datas['serial'] ?? '',
