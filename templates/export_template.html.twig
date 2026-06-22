@@ -122,7 +122,7 @@
     <h3>OBSERVACIONES</h3>
 
     <!-- Tabla de la celda de observaciones (hay que modificar valores para que la firma sea estática) -->
-    <table style="border:1px solid #000; width:100%; border-collapse: collapse; margin-bottom: 10px;" cellpadding="5">
+    <table style="border:1px solid #000; width:101%; border-collapse: collapse; margin-bottom: 10px;" cellpadding="5">
         <tr>
             <td style="border:1px solid #000; padding:30px; text-align: justify;">
                 {{ observations ?? '' }}
@@ -147,7 +147,7 @@
     {% if observations is same as('') %}
         {% set bloques_observaciones = 0 %}
     {% else %}
-        {% set bloques_observaciones = (observations|length // 150) %}
+        {% set bloques_observaciones = (observations|length // 135) %}
     {% endif %}
 
     {#
