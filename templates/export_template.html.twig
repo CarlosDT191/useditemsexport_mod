@@ -161,8 +161,14 @@
 
     {# Valor inicial de espaciado para los documentos que tienen una gran cantidad de elementos #}
     {% if (items|length) >= 6 %}
+        {% set initial_spacing = 27 - (bloques - 5) %}
+
+        {% if bloques >= 10 %}
+            {% set initial_spacing = 22 %}
+        {% endif %}
+
         {# No se modifica el espaciado inicial si hay pocos elementos el cual alguno ocupa muchas líneas #}
-        {% if bloques - (items|length) < 4 %}
+        {% if bloques - (items|length) > 4 %}
             {% set initial_spacing = 22 %}
         {% endif %}
     {% endif %}
@@ -198,7 +204,7 @@
             </tr>
             <tr>
                 <td  style="width: 33%; border: 2px solid #000000;">
-                    {{ bloques }}<br><br><br><br><br>
+                    <br><br><br><br><br><br>
                 </td>
                 <td  style="width: 33%; border: 2px solid #000000;">
                     <br><br><br><br><br><br>
