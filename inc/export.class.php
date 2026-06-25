@@ -309,6 +309,12 @@ class PluginUseditemsexportExport extends CommonDBTM
 
         $lines_count= 0;
 
+        $friendly_name_user= self::formatearNombre($User->fields['realname']) . ', ' . self::formatearNombre($User->fields['firstname']);
+        $friendly_name_author= self::formatearNombre($Author->fields['realname']) . ', ' . self::formatearNombre($Author->fields['firstname']);
+
+        $generation_date= new DateTime();
+        $generation_date_parsed=  $generation_date->format('d/m/Y');
+
         // Primer bucle (itera sobre los tipos de materiales: Ordenador, Monitor, ...)
         foreach ($allUsedItemsForUser as $itemtype => $used_items) {
             $item_obj = getItemForItemtype($itemtype);
@@ -434,10 +440,17 @@ class PluginUseditemsexportExport extends CommonDBTM
                 // Motivo principal si ocurre un error de generación de documento: 
                 // los campos de firma superan el límite inferior del documento ya sea por cantidad de elementos o por el número de líneas
 
-                // Primer límite de líneas: Eliminar comentario.
+                // Primer límite de líneas: eliminar comentario.
                 if($lines_count >= 20){
                     $observations_512= null;
-                    // Segundo límite de líneas: Capar los materiales que se incluyen en el documento.
+
+                    // Segundo límite de líneas: si el nombre es excesivamente largo, no se implementan los últimos elementos
+                    if($lines_count == 21 && (strlen($friendly_name_user) >= 37)){
+                        $lines_count-= max($manufacturer_count, $model_count) + 1;
+                        continue;
+                    }
+
+                    // Tercer límite de líneas: capar los materiales que se incluyen en el documento.
                     if($lines_count >= 25 || $total_count == 22){
                         $lines_count-= max($manufacturer_count, $model_count) + 1;
                         continue;
@@ -462,12 +475,6 @@ class PluginUseditemsexportExport extends CommonDBTM
                 $total_count++;
             }
         }
-
-        $friendly_name_user= $User->fields['realname'] . ', ' . $User->fields['firstname'];
-        $friendly_name_author= $Author->fields['realname'] . ', ' . $Author->fields['firstname'];
-
-        $generation_date= new DateTime();
-        $generation_date_parsed=  $generation_date->format('d/m/Y');
 
         $content = TemplateRenderer::getInstance()->render(
             '@useditemsexport/export_template.html.twig',
@@ -556,6 +563,38 @@ class PluginUseditemsexportExport extends CommonDBTM
         }
 
         return true;
+    }
+
+    /**
+     * Change the format of the name to be more readable (capitalize first letter of each word, except for prepositions)
+     * @param string $texto Name or surname to format.
+     * @return string the formatted name or surname.
+     */
+    public static function formatearNombre($texto){
+        $preposiciones = ['de', 'del', 'la', 'las', 'los', 'y'];
+
+        $palabras = preg_split('/\s+/', mb_strtolower(trim($texto), 'UTF-8'));
+
+        foreach ($palabras as $i => $palabra) {
+
+            // Si es una preposición
+            if (in_array($palabra, $preposiciones, true)) {
+
+                // Primera palabra de una secuencia de preposiciones
+                if ($i > 0 && in_array($palabra, $preposiciones, true)) {
+                    // Preposición que NO es la primera palabra
+                    $palabras[$i] = $palabra;
+                } else {
+                    $palabras[$i] = mb_convert_case($palabra, MB_CASE_TITLE, 'UTF-8');
+                }
+                continue;
+            }
+
+            // Palabra normal
+            $palabras[$i] = mb_convert_case($palabra, MB_CASE_TITLE, 'UTF-8');
+        }
+
+        return implode(' ', $palabras);
     }
 
     /**
