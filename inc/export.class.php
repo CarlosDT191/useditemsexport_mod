@@ -442,18 +442,18 @@ class PluginUseditemsexportExport extends CommonDBTM
                 // los campos de firma superan el límite inferior del documento ya sea por cantidad de elementos o por el número de líneas
 
                 // Primer límite de líneas: eliminar comentario.
-                if($lines_count >= 20){
+                if($lines_count >= 18){
                     $observations_512= null;
 
                     // Segundo límite de líneas: si el nombre es excesivamente largo, no se implementan los últimos elementos
-                    if($lines_count == 21 && (strlen($friendly_name_user) >= 37)){
-                        $lines_count-= max($manufacturer_count, $model_count) + 1;
+                    if($lines_count == 21 && (strlen($friendly_name_user) >= 37 || strlen($friendly_name_author) >= 37)){
+                        $lines_count-= max($manufacturer_count, $model_count, $serial_number_count) + 1;
                         continue;
                     }
 
                     // Tercer límite de líneas: capar los materiales que se incluyen en el documento.
                     if($lines_count >= 25 || $total_count == 22){
-                        $lines_count-= max($manufacturer_count, $model_count) + 1;
+                        $lines_count-= max($manufacturer_count, $model_count, $serial_number_count) + 1;
                         continue;
                     }
                 }
