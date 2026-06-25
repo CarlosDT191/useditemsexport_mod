@@ -429,9 +429,10 @@ class PluginUseditemsexportExport extends CommonDBTM
                 $assigned_date_parsed = $assigned_date->format('d/m/Y');
                 
                 $manufacturer_count = intdiv(strlen($manufacturer_name), 21);
-                $model_count = intdiv(strlen($device_model_name), 30);        
+                $model_count = intdiv(strlen($device_model_name), 30);   
+                $serial_number_count= intdiv(strlen($item_datas['serial']), 17);     
 
-                $lines_count+= max($manufacturer_count, $model_count) + 1;
+                $lines_count+= max($manufacturer_count, $model_count, $serial_number_count) + 1;
 
                 /**********************************************************************************
                         POSIBLE PUNTO CRÍTICO EN CASO DE ERROR DE GENERACIÓN DE DOCUMENTO
