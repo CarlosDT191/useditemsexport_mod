@@ -25,6 +25,14 @@ msgstr ""
 msgid "Generate new export"
 msgstr "Generar nuevo documento"
 
+#: templates/certificate.html.twig
+msgid "Generate new certificate"
+msgstr "Generar nuevo certificado"
+
+#: templates/certificate.html.twig
+msgid "Select a ticket number if you want to attach this certificate to the ticket and activate the electronic signature process. Otherwise, the PDF document will be generated for download and manual processing."
+msgstr "Selecciona un número de ticket si quieres adjuntar este certificado a la incidencia y activar el proceso de firma electrónica. En caso contrario, se generará el documento PDF para su descarga y tratamiento manual."
+
 #: templates/config.html.twig
 msgid "Configuration"
 msgstr "Configuración"
@@ -112,3 +120,7 @@ msgstr "Observaciones"
 #: templates/export.html.twig
 msgid "Document type"
 msgstr "Tipo de documento"
+
+#: inc/certificates.class.php
+msgid "Certificate generator"
+msgstr "Generador de certificado"

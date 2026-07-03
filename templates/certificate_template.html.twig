@@ -1,0 +1,271 @@
+{#
+ # -------------------------------------------------------------------------
+ # UsedItemsExport plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of UsedItemsExport.
+ #
+ # UsedItemsExport is free software; you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation; either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # UsedItemsExport is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with UsedItemsExport. If not, see <http://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @author    François Legastelois
+ # @copyright Copyright (C) 2016-2022 by UsedItemsExport plugin team.
+ # @license   AGPLv3 https://www.gnu.org/licenses/agpl-3.0.html
+ # @link      https://github.com/pluginsGLPI/useditemsexport
+ # -------------------------------------------------------------------------
+ #}
+
+<style type="text/css">
+    table { border: none; width: 100%; font-size: 9pt; font-family: helvetica, arial, sans-serif; }
+    .signature-table { border-collapse: collapse; }
+    .signature-box { border: 1px solid #000000; width: 50%; vertical-align: top; }
+    body {
+            font-size: 10pt;
+            line-height: 1;
+            color: #333333;
+        }
+        h1 {
+            font-size: 16pt;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+        }
+        h2 {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        p {
+            margin: 0 0 12px 0;
+            text-align: justify;
+        }
+        .highlight {
+            color: #FF0000;
+            font-weight: bold;
+        }
+        .list-item {
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+</style>
+
+<page backtop="70mm" backleft="60mm" backright="60mm" backbottom="30mm">
+
+    {# Parte superior del documento #}
+    <table style="border: none;">
+        <tr>
+            <td style="height: 20mm; width: 40%; text-align: center">
+                <img src="https://cdn.magtel.es/logos/png/magtel_logo_horizontal_positivo.png" 
+                    alt= "Logo"
+                    style="width: 2066.666666666666% height: 600%;"/>
+            </td>
+            <td style="width: 60%; text-align: center;">
+            </td>
+        </tr>
+    </table>
+
+    <table style="border: none;">
+        <tr>
+            <td>
+                <h1>AUTORIZACIÓN DE INSTALACIÓN DE CERTIFICADOS DIGITALES PERSONA JURÍDICA</h1>
+            </td>
+        </tr>
+    </table>
+
+    <table style="border: none;" cellpadding="20">
+        <tr>
+        <td>
+
+        <h2>1. Autorización de uso</h2>
+        
+        <div class="list-item">
+            1)  Desde el momento de la instalación de un certificado digital de empresa en el equipo informático corporativo del empleado, <span class="highlight">SOCIEDAD/ES INDICADAS EN LA TABLA INFERIOR</span> le concede a este último una autorización simple para el uso del mismo con arreglo a las condiciones pactadas en el presente acuerdo y mientras transcurra el plazo definido por éste.
+        </div>
+        
+        <div class="list-item">
+            2)  El empleado no podrá conceder a su vez, a otros empleados o a cualquier tercero, otra autorización para la utilización de los certificados que le han sido instalados.
+        </div>
+        
+        <div class="list-item">
+            3)  Estas cláusulas y condiciones no amparan el uso de certificados de empresa que no estén específicamente indicados en el presente documento y dicho uso queda prohibido. En caso de incumplimiento, <span class="highlight">SOCIEDAD/ES INDICADAS EN LA TABLA INFERIOR</span> tendrá, entre otras medidas, libertad para aplicar una cláusula de penalización contra el empleado de conformidad con la cláusula 4 descrita debajo.
+        </div>
+
+        <h2>2. Pérdida del derecho de uso</h2>
+        
+        <div class="list-item">
+            1)  El empleado podrá utilizar el certificado de empresa hasta que se produzca la expiración o revocación del presente acuerdo y, además, se compromete a dejar de usar los certificados de empresa para los que hubiera obtenido autorización inmediatamente después de que finalice su período de vigencia de ésta.
+        </div>
+        
+        <div class="list-item">
+            2)  <span class="highlight">SOCIEDAD/ES INDICADAS EN LA TABLA INFERIOR</span> tiene derecho en todo momento a prohibir el uso del certificado digital de empresa objeto de este acuerdo con efectos inmediatos cuando el empleado incumpla las obligaciones contraídas mediante la suscripción de estas cláusulas y condiciones de uso.
+        </div>
+
+        <h2>3. Uso</h2>
+        
+        <div class="list-item">
+            1)  El empleado se compromete a usar los certificados de empresa instalados en su equipo únicamente durante el tiempo y en la forma (usos, webs…) establecidos en el presente acuerdo.
+        </div>
+        
+        <div class="list-item">
+            2)  No está permitido que el empleado ceda el uso o el acceso a los certificados que le han sido instalados y para los que ha sido autorizado en virtud del presente acuerdo. En caso de incumplimiento, <span class="highlight">SOCIEDAD/ES INDICADAS EN LA TABLA INFERIOR</span> tendrá, entre otras medidas, libertad para aplicar una cláusula de penalización contra el empleado de conformidad con la cláusula 4.
+        </div>
+        
+        <div class="list-item">
+            3)  El empleado es plenamente responsable del uso autorizado y de la validez de las gestiones que realice en uso del certificado digital de empresa.
+        </div>
+        
+        <div class="list-item">
+            4)  El empleado sólo podrá usar el certificado digital de empresa de manera que no ponga en peligro la reputación o la imagen de la empresa titular del certificado como tampoco la reputación de <span class="highlight">SOCIEDAD/ES INDICADAS EN LA TABLA INFERIOR</span>. En caso de que exista tal riesgo, el empleado deberá cesar inmediatamente cualquier uso.
+        </div>
+        
+        <div class="list-item">
+            5)  El empleado reconoce que cualquier uso del certificado digital de empresa constituye un uso por y en beneficio de <span class="highlight">SOCIEDAD/ES INDICADAS EN LA TABLA INFERIOR</span>. El empleado deberá mantener un registro de los usos por el periodo de tiempo que se le indique y proporcionar esa información a <span class="highlight">SOCIEDAD/ES INDICADAS EN LA TABLA INFERIOR</span> si lo solicita.
+        </div>
+
+        </td>
+        </tr>
+    </table>
+
+    <br pagebreak="true" />
+
+
+    {# Parte superior del documento #}
+    <table style="border: none;">
+        <tr>
+            <td style="height: 20mm; width: 40%; text-align: center">
+                <img src="https://cdn.magtel.es/logos/png/magtel_logo_horizontal_positivo.png" 
+                    alt= "Logo"
+                    style="width: 2066.666666666666% height: 600%;"/>
+            </td>
+            <td style="width: 60%; text-align: center;">
+            </td>
+        </tr>
+    </table>
+
+    {% set date = 0 %}
+    
+    <table style="border: none;" cellpadding="20">
+        <tr>
+        <td>
+            <h2>4. Penalizaciones</h2>
+            <p>Por cada incumplimiento de las obligaciones que el empleado contrae en el presente acuerdo <span class="highlight">SOCIEDAD/ES INDICADAS EN LA TABLA INFERIOR</span> tendrá derecho a tomar las medidas oportunas y proporcionales respecto a la infracción cometida.</p>
+            <br>
+            <p><strong>Nº de ticket:</strong> {{ticket_id}}</p>
+            <p><strong>Fecha de solicitud:</strong> {{generationdate}} <strong>(FECHA DE GENERACIÓN DE DOCUMENTO)</strong></p>
+            <p><strong>Usuario que solicita:</strong> {{user_name}} ({{user_nick}}) <strong>(USUARIO ASIGNADO AL MATERIAL)</strong></p>
+            <p><strong>Ordenador en el que se instala:</strong> {{serial_number}} <strong>(Nº DE SERIE)</strong></p>
+            <p><strong>Usuario que autoriza:</strong> {{author_name}} ({{author_nick}}) <strong>(OBSERVADOR DEL TICKET)</strong></p>
+            {% if validity == 0 %}
+                <p><strong>Vigencia del certificado:</strong> Permanente</p>
+            {% else %}
+                <p><strong>Vigencia del certificado:</strong> Temporal</p>
+            {% endif %}
+            {% if validity == 1 %}
+                <p><strong>Fecha de límite de uso:</strong> {{ useby_date }}</p>
+            {% else %}
+                <br>
+            {% endif %}
+        </td>
+        </tr>
+        <tr>
+        <td>
+            {# Tabla principal de materiales #}
+            <table cellpadding="2">
+                {# Títulos de cada columna #}
+                <tr>
+                    <td style="width: 70%; padding: 15px; border: 1px solid #000; border-bottom: 2px solid #000; border-top: 2px solid #000; border-left: 2px solid #000; background-color: #2B2D8A; color: #FFFFFF; font-weight: bold; text-align: center;">
+                        CERTIFICADO DIGITAL 
+                    </td>
+                    <td style="width: 30%; padding: 15px; border: 1px solid #000; border-bottom: 2px solid #000; border-top: 2px solid #000; border-right: 2px solid #000; background-color: #2B2D8A; color: #FFFFFF; font-weight: bold; text-align: center;">
+                        REPRESENTANTE LEGAL 
+                    </td>
+                </tr>
+                {% for certificate in certificates %}
+                    <tr>
+                        <td style="width: 70%; padding: 15px; border: 1px solid #000; border-left: 2px solid #000; {% if loop.last %} border-bottom: 2px solid #000; {% endif %}">
+                            {{ certificate.name }}</td> {# Nombre del certificado #}
+                        <td style="width: 30%; padding: 15px; border: 1px solid #000; border-right:  2px solid #000; text-align: center; {% if loop.last %} border-bottom: 2px solid #000; {% endif %}">
+                            {{ certificate.representative }}</td>  {# Nombre del representante del certificado #}
+                    </tr>
+                {% endfor %}
+
+                {% set final = 5 - total_count %}
+
+                {% for i in 0..final %}
+                    <tr>
+                        <td style="width: 70%; padding: 15px; border: none;">
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+
+            <h3>Motivos de uso de cada certificado</h3>
+
+            <!-- Tabla de la celda de observaciones (hay que modificar valores para que la firma sea estática) -->
+            <table style="border:1px solid #000; width:101%; border-collapse: collapse; margin-bottom: 10px;" cellpadding="5">
+                <tr>
+                    <td style="border:1px solid #000; padding:30px; text-align: justify;">
+                            {{ use_reasons ?? '' }}
+                            {% if use_reasons is same as('') %} 
+                                <br>
+                            {% endif %}
+                            <br>
+                    </td>
+                </tr>
+            </table>
+
+            <br><br><br><br>
+
+            {% if use_reasons|length < 400 %} 
+                <div style="height: 40px;"></div>
+                {% if use_reasons|length < 200 %}
+                    <div style="height: 40px;"></div>
+                {% endif %} 
+            {% endif %}
+        
+            <div style="page-break-inside: avoid;">
+                <table class="signature-table" cellpadding="5">
+                    <tr>
+                        <td style="width: 50%; border: 2px solid #000000; text-align: center;">
+                            <strong>Firma del usuario</strong>
+                        </td>
+                        <td style="width: 50%; border: 2px solid #000000; text-align: center;">
+                            <strong>Firma del autorizador</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td  style="width: 50%; border: 2px solid #000000;">
+                            <br><br><br><br><br><br><br>
+                        </td>
+                        <td  style="width: 50%; border: 2px solid #000000;">
+                            <br><br><br><br><br><br><br>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="width: 50%; border: 2px solid #000000; text-align: center;">
+                            {{ user_name }}
+                        </td>
+                        <td style="width: 50%; border: 2px solid #000000; text-align: center;">
+                            {{ author_name }}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </td>
+        </tr>
+    </table>
+</page>

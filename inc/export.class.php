@@ -260,13 +260,13 @@ class PluginUseditemsexportExport extends CommonDBTM
             $result_config= $DB->doQuery($query_config);
             $configs = $DB->fetchAssoc($result_config);
             $req_cat_name= $configs["category_name_requester"];
-            $req_obs_name= $configs["category_name_observer"];
+            $obs_cat_name= $configs["category_name_observer"];
 
             $query_id_req= "SELECT * FROM `glpi_documentcategories` WHERE name = '".$req_cat_name."'";
             $result_id_req= $DB->doQuery($query_id_req);
             $requester = $DB->fetchAssoc($result_id_req);
 
-            $query_id_obs= "SELECT * FROM `glpi_documentcategories` WHERE name = '".$req_obs_name."'";
+            $query_id_obs= "SELECT * FROM `glpi_documentcategories` WHERE name = '".$obs_cat_name."'";
             $result_id_obs= $DB->doQuery($query_id_obs);
             $observer = $DB->fetchAssoc($result_id_obs);
         }
@@ -331,9 +331,17 @@ class PluginUseditemsexportExport extends CommonDBTM
                     $manufacturer_name = $Manufacturer->fields['name'];
                 }           
 
-                $model_id_cat= strtolower($itemtype) . "models_id";
+                $itemtype_lower= strtolower($itemtype);
+                // Restringe los utensilios específicos del usuario
+                if($itemtype_lower !== "computer" && $itemtype_lower !== "monitor" && $itemtype_lower !== "printer" &&
+                   $itemtype_lower !== "networkequipment" && $itemtype_lower !== "peripheral" && $itemtype_lower !== "phone"){
+                    
+                    continue;
+                }
+
+                $model_id_cat= $itemtype_lower . "models_id";
                 $model_id= $item_datas[$model_id_cat];
-                $table_name= "glpi_" . strtolower($itemtype) . "models";
+                $table_name= "glpi_" . $itemtype_lower . "models";
 
                 // Se comprueba que exista el modelo y que no ha fallado la consulta a la BD
                 if($model_id !== 0){
@@ -491,7 +499,7 @@ class PluginUseditemsexportExport extends CommonDBTM
                 "observations"   => $observations_512,
                 'subtitle'       => $title_doc,
                 'date_title'     => $date_title,
-                'n_bloques'        => $lines_count,
+                'n_bloques'      => $lines_count,
             ],
         );
 

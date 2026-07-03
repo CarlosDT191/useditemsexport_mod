@@ -73,6 +73,7 @@ function plugin_init_useditemsexport()
                 && $useditemsexport_config['is_active']
             ) {
                 Plugin::registerClass(PluginUseditemsexportExport::class, ['addtabon' => User::class]);
+                Plugin::registerClass(PluginUseditemsexportCertificate::class, ['addtabon' => Computer::class]);
             }
         }
     }

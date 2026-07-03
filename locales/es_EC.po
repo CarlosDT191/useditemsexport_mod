@@ -81,6 +81,14 @@ msgstr "Firma"
 msgid "Used-Items-Export"
 msgstr "Exportación de Objetos Usados"
 
-#: front/export.form.php:41
+#: front/export.form.php:39
 msgid "PDF successfully generated."
 msgstr "PDF generado correctamente."
+
+#: front/export.form.php:41
+msgid "Certificate validity"
+msgstr "Vigencia del certificado"
+
+#: front/export.form.php:41
+msgid "Use by date"
+msgstr "Fecha de límite de uso"

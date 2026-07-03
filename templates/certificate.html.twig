@@ -1,0 +1,96 @@
+{#
+ # -------------------------------------------------------------------------
+ # UsedItemsExport plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of UsedItemsExport.
+ #
+ # UsedItemsExport is free software; you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation; either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # UsedItemsExport is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with UsedItemsExport. If not, see <http://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @author    François Legastelois
+ # @copyright Copyright (C) 2016-2022 by UsedItemsExport plugin team.
+ # @license   AGPLv3 https://www.gnu.org/licenses/agpl-3.0.html
+ # @link      https://github.com/pluginsGLPI/useditemsexport
+ # -------------------------------------------------------------------------
+ #}
+
+{% import "components/form/fields_macros.html.twig" as fields %}
+
+<form method='post' name='useditemsexport_form' id='useditemsexport_form' action='{{ action }}' >
+    <div class="hr-text">
+        <i class="fa-2x ti ti-clipboard-list"></i>
+        <span>{{ __("Generate new certificate", 'useditemsexport') }}</span>
+    </div>
+
+    {{ fields.dropdownArrayField(
+        'ticket_id',
+        null,
+        ticket_ids,
+        __('Ticket id', 'useditemsexport')
+    ) }}
+
+    {{ fields.dropdownArrayField(
+        'validity',
+        null,
+        validity,
+        'Vigencia del certificado'
+    ) }}
+
+    {{ fields.dateField(
+        'useby_date',
+        '',
+        'Fecha de límite de uso'
+    ) }}
+
+    {{ fields.textField(
+        'use_reasons_text',
+        null,
+        'Motivos de uso del certificado',
+        {
+            'multiline': true,
+            'rows': 3
+        }
+    ) }}
+
+
+    <table style="border: none;">
+        <tr>
+            <td style="width: 10%;">
+            </td>
+            <td style="width: 70%;">
+                <div class="my-3 px-3 py-2 border rounded bg-light">
+                    <p class="text-muted mb-0">
+                        Selecciona un número de ticket si quieres que este documento se adjunte a la incidencia y active el proceso de firma electrónica. En caso contrario, se generará el documento PDF para su descarga y tratamiento manual.
+
+                        La fecha de límite de uso solo se mostrará si se selecciona la opción de vigencia temporal.
+                    </p>
+                </div>
+            </td>
+            <td style="width: 20%;">
+            </td>
+        </tr>
+    </table>
+
+    <div class="hr"></div>
+
+    <div class="text-center my-3">
+        <input type='submit' name='generate' value="{{ __('Generate new certificate', 'useditemsexport') }}" class='submit' />
+        <input type='hidden' name='computer_id' value='{{ computer_id }}' />
+        <input type='hidden' name='users_id' value='{{ users_id }}' />
+        <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}" />
+    </div>
+</form>
+

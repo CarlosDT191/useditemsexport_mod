@@ -14,6 +14,7 @@ Extend GLPI with Plugins.
 ## Table of Contents
 
 * [Synopsis](#synopsis)
+* [Fork / Modifications](#-fork--modifications)
 * [Build Status](#build-status)
 * [Documentation](#documentation)
 * [Versioning](#versioning)
@@ -27,6 +28,18 @@ Extend GLPI with Plugins.
 This plugin allows you to export a PDF of the used items by a user.
 
 Ability to generate PDF from the user's form (in a new tab).
+
+## ℹ️ Fork / Modifications
+
+This repository is a modified version of the original **pluginsGLPI/useditemsexport**. 
+
+**Changes introduced by [Carlos de la Torre Frías] (July 2026)**
+* 🛠️ **Change 1:** [The document template has been modified to meet business requirements.]
+* 🛠️ **Change 2:** [Modified the PDF generation form.]
+* 🛠️ **Change 3:** [When the document is created, it is assigned to a ticket with a specific tag.]
+* 🛠️ **Change 4:** [Added a new PDF generator module for computers that displays all certificates linked to them.]
+* 🛠️ **Change 5:** [The new module can assign the document to each certificate that belongs to a specific computer.]
+
 
 ## Build Status
 

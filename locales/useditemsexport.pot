@@ -104,3 +104,15 @@ msgstr ""
 #: templates/export.html.twig
 msgid "Document type"
 msgstr ""
+
+#: inc/certificates.class.php
+msgid "Certificate generator"
+msgstr ""
+
+#: front/export.form.php:41
+msgid "Certificate validity"
+msgstr ""
+
+#: front/export.form.php:41
+msgid "Use by date"
+msgstr ""
