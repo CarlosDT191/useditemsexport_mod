@@ -370,6 +370,8 @@ class PluginUseditemsexportCertificate extends CommonDBTM
             return false;
         }
 
+        $certificates = [];
+
         $Author = new User();
         $Author->getFromDB($observer_id);
         $friendly_name_author= self::formatearNombre($Author->fields['realname']) . ', ' . self::formatearNombre($Author->fields['firstname']);
@@ -412,6 +414,17 @@ class PluginUseditemsexportCertificate extends CommonDBTM
                 'representative'  => $representative_name,
             ];
         
+        }
+
+        if ($certificates === []) {
+            Session::addMessageAfterRedirect(
+                __('El material debe de tener al menos un certificado asignado.'),
+                false,
+                ERROR
+            );
+
+            Html::back();
+            return false;
         }
 
         $content = TemplateRenderer::getInstance()->render(
