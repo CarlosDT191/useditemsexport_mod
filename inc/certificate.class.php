@@ -176,7 +176,6 @@ class PluginUseditemsexportCertificate extends CommonDBTM
                     'users_id'    => $users_id,
                     'ticket_ids'  => $ticket_ids,
                     'validity'    => $validity,
-                    'use_reasons' => $use_reasons,
                 ],
             );
         }
